@@ -5,7 +5,6 @@ endif()
 
 add_subdirectory(${JUCE_PATH} juce)
 
-juce_add_modules(foleys_gui_magic)
 add_subdirectory(chowdsp_utils)
 
 subproject_version(JUCE juce_version)
@@ -24,14 +23,13 @@ target_link_libraries(juce_plugin_modules
     PRIVATE
         BinaryData
         juce::juce_audio_utils
+        juce::juce_dsp
         juce::juce_audio_plugin_client
         chowdsp::chowdsp_dsp_utils
         chowdsp::chowdsp_sources
         chowdsp::chowdsp_plugin_base
         chowdsp::chowdsp_plugin_utils
         chowdsp::chowdsp_presets
-        chowdsp::chowdsp_foleys
-        foleys_gui_magic
         RTNeural
     PUBLIC
         juce::juce_recommended_config_flags
@@ -48,7 +46,6 @@ if(CHOWTAPE_BUILD_CLAP)
     )
 endif()
 
-add_diagnostic_info(juce_plugin_modules)
 
 target_compile_definitions(juce_plugin_modules
     PUBLIC
@@ -59,10 +56,7 @@ target_compile_definitions(juce_plugin_modules
         JUCE_VST3_CAN_REPLACE_VST2=0
         JUCE_MODAL_LOOPS_PERMITTED=1
         JUCE_COREGRAPHICS_DRAW_ASYNC=1
-        FOLEYS_SHOW_GUI_EDITOR_PALLETTE=0
-        FOLEYS_ENABLE_BINARY_DATA=1
-        FOLEYS_ENABLE_OPEN_GL_CONTEXT=0
-        JucePlugin_Manufacturer="chowdsp"
+        JucePlugin_Manufacturer="ApexDevelopment"
         JucePlugin_VersionString="${CMAKE_PROJECT_VERSION}"
         JucePlugin_Name="${CMAKE_PROJECT_NAME}"
     INTERFACE
@@ -82,20 +76,3 @@ set_target_properties(juce_plugin_modules PROPERTIES
     C_VISBILITY_PRESET hidden
     CXX_VISIBILITY_PRESET hidden
 )
-
-if(IOS)
-    target_link_libraries(juce_plugin_modules PRIVATE juce::juce_product_unlocking)
-    target_compile_definitions(juce_plugin_modules PUBLIC JUCE_IN_APP_PURCHASES=1)
-endif()
-
-# Enable OpenGL on Windows by default.
-if (WIN32)
-    option(CHOWDSP_ENABLE_OPENGL "Enable OpenGL for this plugin" ON)
-else()
-    option(CHOWDSP_ENABLE_OPENGL "Enable OpenGL for this plugin" OFF)
-endif()
-
-if(CHOWDSP_ENABLE_OPENGL)
-    message(STATUS "Linking with OpenGL")
-    target_link_libraries(juce_plugin_modules PRIVATE juce::juce_opengl)
-endif()

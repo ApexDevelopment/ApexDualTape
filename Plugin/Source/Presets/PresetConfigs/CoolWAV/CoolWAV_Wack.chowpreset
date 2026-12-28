@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<Preset name="Wack" plugin="CHOWTapeModel" vendor="Cool WAV" category="" version="2.10.0">
+<Preset name="Wack" plugin="ApexDualTape" vendor="Cool WAV" category="" version="2.10.0">
   <Parameters>
     <PARAM id="azimuth" value="-53.27999877929688"/>
     <PARAM id="chew_depth" value="0.0"/>

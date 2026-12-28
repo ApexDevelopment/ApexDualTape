@@ -23,7 +23,6 @@ public:
     static void createParameterLayout (chowdsp::Parameters& params);
 
     float getLatencySamples() const noexcept;
-    auto& getOSManager() { return osManager; }
 
 private:
     void setSolver (int newSolver);

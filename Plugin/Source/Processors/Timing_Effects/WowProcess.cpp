@@ -19,12 +19,11 @@ void WowProcess::prepare (double sampleRate, int samplesPerBlock, int numChannel
     phase.resize ((size_t) numChannels, 0.0f);
 
     amp = 1000.0f * 1000.0f / (float) sampleRate;
-    wowBuffer.setSize (numChannels, samplesPerBlock);
 
     ohProc.prepare (sampleRate, samplesPerBlock, numChannels);
 }
 
-void WowProcess::prepareBlock (float curDepth, float wowFreq, float wowVar, float wowDrift, int numSamples, int numChannels)
+void WowProcess::prepareBlock (float curDepth, float wowFreq, float wowVar, float wowDrift, int numSamples)
 {
     for (auto& dSlew : depthSlew)
         dSlew.setTargetValue (jmax (depthSlewMin, curDepth));
@@ -32,18 +31,5 @@ void WowProcess::prepareBlock (float curDepth, float wowFreq, float wowVar, floa
     auto freqAdjust = wowFreq * (1.0f + std::pow (driftRand.nextFloat(), 1.25f) * wowDrift);
     angleDelta = MathConstants<float>::twoPi * freqAdjust / fs;
 
-    wowBuffer.setSize (numChannels, numSamples, false, false, true);
-    wowBuffer.clear();
-    wowPtrs = wowBuffer.getArrayOfWritePointers();
-
     ohProc.prepareBlock (wowVar, numSamples);
-}
-
-void WowProcess::plotBuffer (foleys::MagicPlotSource* plot)
-{
-    if (shouldTurnOff())
-        wowBuffer.clear();
-
-    wowBuffer.applyGain (0.83333f / amp);
-    plot->pushSamples (wowBuffer);
 }

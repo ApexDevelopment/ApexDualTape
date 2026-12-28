@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<Preset name="Bad Tape Good Player" plugin="CHOWTapeModel" vendor="Carter" category="" version="2.10.0">
+<Preset name="Bad Tape Good Player" plugin="ApexDualTape" vendor="Carter" category="" version="2.10.0">
   <Parameters>
     <PARAM id="azimuth" value="0.0"/>
     <PARAM id="chew_depth" value="0.02999999932944775"/>

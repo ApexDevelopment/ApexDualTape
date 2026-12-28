@@ -27,7 +27,7 @@ UnitTests::UnitTests()
 {
     this->commandOption = "--unit-tests";
     this->argumentDescription = "--unit-tests [--seed=RANDOM_SEED --all] TEST1 TEST2 ...";
-    this->shortDescription = "Runs unit tests for ChowTapeModel";
+    this->shortDescription = "Runs unit tests for ApexDualTape";
     this->longDescription = "";
     this->command = std::bind (&UnitTests::runUnitTests, this, std::placeholders::_1);
 }

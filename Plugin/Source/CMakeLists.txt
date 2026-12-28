@@ -1,7 +1,7 @@
 add_subdirectory(GUI)
 add_subdirectory(Processors)
 
-target_sources(CHOWTapeModel PRIVATE
+target_sources(ApexDualTape PRIVATE
     PluginProcessor.cpp
 
     MixGroups/MixGroupsController.cpp
@@ -21,6 +21,6 @@ set_target_properties(BinaryData PROPERTIES
     POSITION_INDEPENDENT_CODE TRUE)
 
 if(${BUILD_HEADLESS})
-    message(STATUS "Configuring ChowTape Headless")
+    message(STATUS "Configuring ApexDualTape Headless")
     add_subdirectory(Headless)
 endif()

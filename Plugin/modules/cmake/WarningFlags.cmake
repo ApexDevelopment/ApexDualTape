@@ -3,7 +3,6 @@ add_library(warning_flags INTERFACE)
 if((CMAKE_CXX_COMPILER_ID STREQUAL "MSVC") OR (CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC"))
     target_compile_options(warning_flags INTERFACE
         /W4     # base warning level
-        /wd4458 # declaration hides class member (from Foley's GUI Magic)
         /wd4505 # since VS2019 doesn't handle [[ maybe_unused ]] for static functions (RTNeural::debug_print)
         /wd4244 # for XSIMD
     )
@@ -18,7 +17,7 @@ elseif((CMAKE_CXX_COMPILER_ID STREQUAL "Clang") OR (CMAKE_CXX_COMPILER_ID STREQU
         -Wno-inconsistent-missing-destructor-override -Wshift-sign-overflow
         -Wnullable-to-nonnull-conversion -Wno-missing-field-initializers
         -Wno-ignored-qualifiers -Wpedantic -Wno-pessimizing-move
-        # These lines suppress some warnings from Foley's GUI Magic and RTNeural.
+        # These lines suppress some warnings from RTNeural.
         # Comment them out to be more strict.
         -Wno-shadow-field-in-constructor -Wno-shadow-field -Wno-sign-conversion
         -Wno-float-conversion -Wno-implicit-float-conversion -Wno-switch-enum
@@ -36,7 +35,7 @@ elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         -Wzero-as-null-pointer-constant -Wcast-align -Wno-implicit-fallthrough
         -Wno-maybe-uninitialized -Wno-missing-field-initializers -Wno-pedantic
         -Wno-ignored-qualifiers -Wno-unused-function -Wno-pessimizing-move
-        # These lines suppress some warnings from Foley's GUI Magic and RTNeural.
+        # These lines suppress some warnings from RTNeural.
         # Comment them out to be more strict.
         -Wno-sign-conversion -Wno-switch-enum -Wno-overloaded-virtual
         -Wno-macro-redefined

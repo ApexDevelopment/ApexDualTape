@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<Preset name="Breaking Up" plugin="CHOWTapeModel" vendor="Carter"
+<Preset name="Breaking Up" plugin="ApexDualTape" vendor="Carter"
         category="Guitar" version="2.10.0">
   <Parameters>
     <PARAM id="azimuth" value="0.0"/>

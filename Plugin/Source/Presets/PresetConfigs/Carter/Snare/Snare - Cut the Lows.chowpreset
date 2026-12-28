@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<Preset name="Cut The Lows" plugin="CHOWTapeModel" vendor="Carter" category="Snare" version="2.10.0">
+<Preset name="Cut The Lows" plugin="ApexDualTape" vendor="Carter" category="Snare" version="2.10.0">
   <Parameters>
     <PARAM id="azimuth" value="0.0"/>
     <PARAM id="chew_depth" value="0.01999999955296516"/>

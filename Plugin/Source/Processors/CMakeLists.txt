@@ -1,4 +1,4 @@
-target_sources(CHOWTapeModel PRIVATE
+target_sources(ApexDualTape PRIVATE
     Chew/ChewProcessor.cpp
     Compression/CompressionProcessor.cpp
     Degrade/DegradeProcessor.cpp

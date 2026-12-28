@@ -1,34 +1,17 @@
-/*
-  ==============================================================================
-
-    This file was auto-generated!
-
-    It contains the basic framework code for a JUCE plugin processor.
-
-  ==============================================================================
-*/
-
 #include "PluginProcessor.h"
-#include "GUI/ModulatableSlider.h"
-#include "GUI/OnOff/PowerButton.h"
-#include "GUI/OversamplingMenu.h"
-#include "GUI/SettingsButton.h"
-#include "GUI/TitleComp.h"
-#include "GUI/TooltipComp.h"
-#include "GUI/Visualizers/MixGroupViz.h"
-#include "GUI/WowFlutterMenu.h"
+#include "GUI/DeckEditor.h"
 #include "Presets/PresetManager.h"
-
-#if JUCE_IOS
-#include "GUI/IOSOnly/ScrollView.h"
-#include "GUI/IOSOnly/TipJar.h"
-#endif
 
 namespace
 {
-const String settingsFilePath = "ChowdhuryDSP/ChowTape/.plugin_settings.json";
-
-const String isStereoTag = "plugin:is_stereo";
+void publishPeak (std::atomic<float>& peak, const AudioBuffer<float>& buffer)
+{
+    const auto magnitude = buffer.getMagnitude (0, buffer.getNumSamples());
+    auto previous = peak.load();
+    while (magnitude > previous && ! peak.compare_exchange_weak (previous, magnitude))
+    {
+    }
+}
 
 const String inGainTag = "ingain";
 const String outGainTag = "outgain";
@@ -45,24 +28,13 @@ ChowtapeModelAudioProcessor::ChowtapeModelAudioProcessor() : inputFilters (vts),
                                                              chewer (vts),
                                                              lossFilter (vts),
                                                              flutter (vts),
-                                                             onOffManager (vts, this),
                                                              mixGroupsController (vts, this)
 {
-    pluginSettings->initialise (settingsFilePath);
-
     chowdsp::ParamUtils::loadParameterPointer (inGainDBParam, vts, inGainTag);
     chowdsp::ParamUtils::loadParameterPointer (outGainDBParam, vts, outGainTag);
     chowdsp::ParamUtils::loadParameterPointer (dryWetParam, vts, dryWetTag);
 
     presetManager = std::make_unique<PresetManager> (vts);
-
-    positionInfo.bpm = 120.0;
-    positionInfo.timeSigNumerator = 4;
-
-    scope = magicState.createAndAddObject<TapeScope> ("scope");
-    flutter.initialisePlots (magicState);
-
-    LookAndFeel::setDefaultLookAndFeel (&myLNF);
 
     PluginHostType hostType;
     if (hostType.isRenoise()) // Renoise has different gain staging, so we handle that here
@@ -111,15 +83,11 @@ void ChowtapeModelAudioProcessor::prepareToPlay (double sampleRate, int samplesP
     flutter.prepareToPlay (sampleRate, samplesPerBlock, numChannels);
     outGain.prepareToPlay (sampleRate, samplesPerBlock);
 
-    scope->setNumChannels (numChannels);
-    scope->prepareToPlay (sampleRate, samplesPerBlock);
-
     dryWet.setDryWet (*vts.getRawParameterValue ("drywet") / 100.0f);
     dryWet.reset();
     dryBuffer.setSize (numChannels, samplesPerBlock);
 
     setLatencySamples (roundToInt (calcLatencySamples()));
-    magicState.getPropertyAsValue (isStereoTag).setValue (numChannels == 2);
 }
 
 void ChowtapeModelAudioProcessor::releaseResources()
@@ -160,7 +128,16 @@ void ChowtapeModelAudioProcessor::processBlockBypassed (AudioBuffer<float>& buff
 void ChowtapeModelAudioProcessor::processAudioBlock (AudioBuffer<float>& buffer)
 {
     if (auto* playhead = getPlayHead())
-        playhead->getCurrentPosition (positionInfo);
+    {
+        AudioPlayHead::CurrentPositionInfo info;
+        if (playhead->getCurrentPosition (info))
+        {
+            if (info.bpm > 0.0)
+                tempo = info.bpm;
+            if (info.timeSigNumerator > 0 && info.timeSigDenominator > 0)
+                beatsPerBar = info.timeSigNumerator * 4.0 / info.timeSigDenominator;
+        }
+    }
 
     inGain.setGain (Decibels::decibelsToGain (inGainDBParam->getCurrentValue()));
     outGain.setGain (Decibels::decibelsToGain (outGainDBParam->getCurrentValue()));
@@ -170,7 +147,7 @@ void ChowtapeModelAudioProcessor::processAudioBlock (AudioBuffer<float>& buffer)
     inGain.processBlock (buffer);
     inputFilters.processBlock (buffer);
 
-    scope->pushSamplesIO (buffer, TapeScope::AudioType::Input);
+    publishPeak (inputPeak, buffer);
 
     midSideController.processInput (buffer);
     toneControl.processBlockIn (buffer);
@@ -191,7 +168,7 @@ void ChowtapeModelAudioProcessor::processAudioBlock (AudioBuffer<float>& buffer)
 
     chowdsp::BufferMath::sanitizeBuffer (buffer);
 
-    scope->pushSamplesIO (buffer, TapeScope::AudioType::Output);
+    publishPeak (outputPeak, buffer);
 }
 
 void ChowtapeModelAudioProcessor::latencyCompensation()
@@ -221,70 +198,7 @@ void ChowtapeModelAudioProcessor::latencyCompensation()
 
 AudioProcessorEditor* ChowtapeModelAudioProcessor::createEditor()
 {
-    if (openGLHelper == nullptr)
-        openGLHelper = std::make_unique<chowdsp::OpenGLHelper>();
-
-    auto builder = std::make_unique<foleys::MagicGUIBuilder> (magicState);
-    builder->registerJUCEFactories();
-    builder->registerFactory ("presets", &chowdsp::PresetsItem<ChowtapeModelAudioProcessor>::factory);
-    builder->registerFactory ("TooltipComp", &TooltipItem::factory);
-    builder->registerFactory ("ModSlider", &ModSliderItem::factory);
-    builder->registerFactory ("TitleComp", &TitleItem::factory);
-    builder->registerFactory ("MixGroupViz", &MixGroupVizItem::factory);
-    builder->registerFactory ("PowerButton", &PowerButtonItem::factory);
-    builder->registerFactory ("OversamplingMenu", &chowdsp::OversamplingMenuItem<ChowtapeModelAudioProcessor, OversamplingMenu>::factory);
-    builder->registerFactory ("SettingsButton", &SettingsButtonItem::factory);
-    builder->registerFactory ("InfoComp", &chowdsp::InfoItem<ChowtapeModelAudioProcessor>::factory);
-
-    builder->registerFactory ("FlutterMenu", [] (foleys::MagicGUIBuilder& b, const ValueTree& node) -> std::unique_ptr<foleys::GuiItem>
-                              { return std::make_unique<WowFlutterMenuItem> (b, node, "Flutter"); });
-
-    builder->registerFactory ("WowMenu", [] (foleys::MagicGUIBuilder& b, const ValueTree& node) -> std::unique_ptr<foleys::GuiItem>
-                              { return std::make_unique<WowFlutterMenuItem> (b, node, "Wow"); });
-
-    builder->registerJUCELookAndFeels();
-    builder->registerLookAndFeel ("MyLNF", std::make_unique<MyLNF>());
-    builder->registerLookAndFeel ("ComboBoxLNF", std::make_unique<ComboBoxLNF>());
-    builder->registerLookAndFeel ("PresetsLNF", std::make_unique<PresetsLNF>());
-    builder->registerLookAndFeel ("SpeedButtonLNF", std::make_unique<SpeedButtonLNF>());
-
-    if (auto* speedHandle = dynamic_cast<AudioParameterFloat*> (vts.getParameter ("speed")))
-    {
-        for (auto speed : { 3.75f, 7.5f, 15.0f, 30.0f })
-        {
-            magicState.addTrigger ("set_speed_" + String (speed, 2, false), [speedHandle, speed]
-                                   {
-                speedHandle->beginChangeGesture();
-                speedHandle->setValueNotifyingHost (speedHandle->convertTo0to1 (speed));
-                speedHandle->endChangeGesture(); });
-        }
-    }
-    else
-    {
-        // speedHandle was nullptr!
-        jassertfalse;
-    }
-
-#if JUCE_IOS
-    builder->registerFactory ("ScrollView", &ScrollView::factory);
-    builder->registerFactory ("TipJar", &TipJarItem::factory);
-    auto* editor = new foleys::MagicPluginEditor (magicState, BinaryData::gui_ios_xml, BinaryData::gui_ios_xmlSize, std::move (builder));
-#else
-    auto* editor = new foleys::MagicPluginEditor (magicState, BinaryData::gui_xml, BinaryData::gui_xmlSize, std::move (builder));
-#endif
-
-    onOffManager.setOnOffForNewEditor (editor);
-
-#if CHOWDSP_AUTO_UPDATE
-    updater.showUpdaterScreen (editor);
-#endif
-
-    // we need to set resize limits for StandalonePluginHolder
-    editor->setResizeLimits (10, 10, 2000, 2000);
-
-    openGLHelper->setComponent (editor);
-
-    return editor;
+    return new DeckEditor (*this);
 }
 
 void ChowtapeModelAudioProcessor::getStateInformation (MemoryBlock& destData)

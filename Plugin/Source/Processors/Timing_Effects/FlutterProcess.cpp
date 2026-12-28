@@ -1,6 +1,6 @@
 #include "FlutterProcess.h"
 
-void FlutterProcess::prepare (double sampleRate, int samplesPerBlock, int numChannels)
+void FlutterProcess::prepare (double sampleRate, int numChannels)
 {
     fs = (float) sampleRate;
 
@@ -19,11 +19,9 @@ void FlutterProcess::prepare (double sampleRate, int samplesPerBlock, int numCha
     amp2 = -80.0f * 1000.0f / fs;
     amp3 = -99.0f * 1000.0f / fs;
     dcOffset = 350.0f * 1000.0f / fs;
-
-    flutterBuffer.setSize (numChannels, samplesPerBlock);
 }
 
-void FlutterProcess::prepareBlock (float curDepth, float flutterFreq, int numSamples, int numChannels)
+void FlutterProcess::prepareBlock (float curDepth, float flutterFreq)
 {
     for (auto& dSlew : depthSlew)
         dSlew.setTargetValue (jmax (depthSlewMin, curDepth));
@@ -31,17 +29,4 @@ void FlutterProcess::prepareBlock (float curDepth, float flutterFreq, int numSam
     angleDelta1 = MathConstants<float>::twoPi * flutterFreq / fs;
     angleDelta2 = 2.0f * angleDelta1;
     angleDelta3 = 3.0f * angleDelta1;
-
-    flutterBuffer.setSize (numChannels, numSamples, false, false, true);
-    flutterBuffer.clear();
-    flutterPtrs = flutterBuffer.getArrayOfWritePointers();
-}
-
-void FlutterProcess::plotBuffer (foleys::MagicPlotSource* plot)
-{
-    if (shouldTurnOff())
-        flutterBuffer.clear();
-
-    flutterBuffer.applyGain (1.3333f / amp1);
-    plot->pushSamples (flutterBuffer);
 }

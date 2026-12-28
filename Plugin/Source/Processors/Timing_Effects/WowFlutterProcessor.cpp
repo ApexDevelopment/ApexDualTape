@@ -1,5 +1,4 @@
 #include "WowFlutterProcessor.h"
-#include "../../GUI/Visualizers/LightMeter.h"
 
 WowFlutterProcessor::WowFlutterProcessor (AudioProcessorValueTreeState& vts)
 {
@@ -11,15 +10,6 @@ WowFlutterProcessor::WowFlutterProcessor (AudioProcessorValueTreeState& vts)
     loadParameterPointer (wowVariance, vts, "wow_var");
     loadParameterPointer (wowDrift, vts, "wow_drift");
     flutterOnOff = vts.getRawParameterValue ("flutter_onoff");
-}
-
-void WowFlutterProcessor::initialisePlots (foleys::MagicGUIState& magicState)
-{
-    wowPlot = magicState.createAndAddObject<LightMeter> ("wow");
-    magicState.addBackgroundProcessing (wowPlot);
-
-    flutterPlot = magicState.createAndAddObject<LightMeter> ("flutter");
-    magicState.addBackgroundProcessing (flutterPlot);
 }
 
 void WowFlutterProcessor::createParameterLayout (chowdsp::Parameters& params)
@@ -40,7 +30,7 @@ void WowFlutterProcessor::prepareToPlay (double sampleRate, int samplesPerBlock,
 
     bypass.prepare (samplesPerBlock, numChannels, bypass.toBool (flutterOnOff));
     wowProcessor.prepare (sampleRate, samplesPerBlock, numChannels);
-    flutterProcessor.prepare (sampleRate, samplesPerBlock, numChannels);
+    flutterProcessor.prepare (sampleRate, numChannels);
 
     delay.prepare ({ sampleRate, (uint32) samplesPerBlock, (uint32) numChannels });
     delay.setDelay (0.0f);
@@ -48,25 +38,21 @@ void WowFlutterProcessor::prepareToPlay (double sampleRate, int samplesPerBlock,
     dcBlocker.resize ((size_t) numChannels);
     for (auto& filt : dcBlocker)
         filt.prepare (sampleRate, 15.0f);
-
-    wowPlot->prepareToPlay (sampleRate, samplesPerBlock);
-    flutterPlot->prepareToPlay (sampleRate, samplesPerBlock);
 }
 
 void WowFlutterProcessor::processBlock (AudioBuffer<float>& buffer)
 {
     ScopedNoDenormals noDenormals;
 
-    const auto numChannels = buffer.getNumChannels();
     const auto numSamples = buffer.getNumSamples();
 
     auto curDepthWow = powf (*wowDepth, 3.0f);
     auto wowFreq = powf (4.5, *wowRate) - 1.0f;
-    wowProcessor.prepareBlock (curDepthWow, wowFreq, wowVariance->getCurrentValue(), wowDrift->getCurrentValue(), numSamples, numChannels);
+    wowProcessor.prepareBlock (curDepthWow, wowFreq, wowVariance->getCurrentValue(), wowDrift->getCurrentValue(), numSamples);
 
     auto curDepthFlutter = powf (powf (*flutterDepth, 3.0f) * 81.0f / 625.0f, 0.5f);
     auto flutterFreq = 0.1f * powf (1000.0f, *flutterRate);
-    flutterProcessor.prepareBlock (curDepthFlutter, flutterFreq, numSamples, numChannels);
+    flutterProcessor.prepareBlock (curDepthFlutter, flutterFreq);
 
     bool shouldTurnOff = ! bypass.toBool (flutterOnOff) || (wowProcessor.shouldTurnOff() && flutterProcessor.shouldTurnOff());
     if (bypass.processBlockIn (buffer, ! shouldTurnOff))
@@ -82,9 +68,6 @@ void WowFlutterProcessor::processBlock (AudioBuffer<float>& buffer)
     {
         processBypassed (buffer);
     }
-
-    wowProcessor.plotBuffer (wowPlot);
-    flutterProcessor.plotBuffer (flutterPlot);
 }
 
 void WowFlutterProcessor::processWetBuffer (AudioBuffer<float>& buffer)
@@ -95,7 +78,7 @@ void WowFlutterProcessor::processWetBuffer (AudioBuffer<float>& buffer)
         for (int n = 0; n < buffer.getNumSamples(); ++n)
         {
             auto [wowLFO, wowOffset] = wowProcessor.getLFO (n, ch);
-            auto [flutterLFO, flutterOffset] = flutterProcessor.getLFO (n, ch);
+            auto [flutterLFO, flutterOffset] = flutterProcessor.getLFO (ch);
 
             auto newLength = (wowLFO + flutterLFO + flutterOffset + wowOffset) * fs / 1000.0f;
             newLength = jlimit (0.0f, (float) HISTORY_SIZE, newLength);

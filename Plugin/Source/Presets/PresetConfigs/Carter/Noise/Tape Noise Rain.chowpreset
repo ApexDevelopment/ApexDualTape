@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<Preset name="Tape Noise Rain" plugin="CHOWTapeModel" vendor="Carter" category="Noise" version="2.10.0">
+<Preset name="Tape Noise Rain" plugin="ApexDualTape" vendor="Carter" category="Noise" version="2.10.0">
   <Parameters>
     <PARAM id="azimuth" value="0.0"/>
     <PARAM id="chew_depth" value="0.04999999701976776"/>

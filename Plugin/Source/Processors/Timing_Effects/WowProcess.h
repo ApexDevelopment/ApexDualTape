@@ -11,8 +11,7 @@ public:
     ~WowProcess();
 
     void prepare (double sampleRate, int samplesPerBlock, int numChannels);
-    void prepareBlock (float curDepth, float wowFreq, float wowVar, float wowDrift, int numSamples, int numChannels);
-    void plotBuffer (foleys::MagicPlotSource* plot);
+    void prepareBlock (float curDepth, float wowFreq, float wowVar, float wowDrift, int numSamples);
 
     inline bool shouldTurnOff() const noexcept { return depthSlew[0].getTargetValue() == depthSlewMin; }
     inline void updatePhase (size_t ch) noexcept { phase[ch] += angleDelta; }
@@ -21,8 +20,8 @@ public:
     {
         updatePhase (ch);
         auto curDepth = depthSlew[ch].getNextValue() * amp;
-        wowPtrs[ch][n] = curDepth * (std::cos (phase[ch]) + ohProc.process (n, ch));
-        return std::make_pair (wowPtrs[ch][n], curDepth);
+        const auto lfo = curDepth * (std::cos (phase[ch]) + ohProc.process (n, ch));
+        return std::make_pair (lfo, curDepth);
     }
 
     inline void boundPhase (size_t ch) noexcept
@@ -37,8 +36,6 @@ private:
     std::vector<float> phase;
     std::vector<SmoothedValue<float, ValueSmoothingTypes::Multiplicative>> depthSlew;
 
-    AudioBuffer<float> wowBuffer;
-    float** wowPtrs = nullptr;
     float fs = 44100.0f;
 
     OHProcess ohProc;

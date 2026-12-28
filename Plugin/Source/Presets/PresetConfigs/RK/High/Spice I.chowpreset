@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<Preset name="Spice I" plugin="CHOWTapeModel" vendor="RK" category="High"
+<Preset name="Spice I" plugin="ApexDualTape" vendor="RK" category="High"
         version="2.11.1">
   <Parameters>
     <PARAM id="chew_depth" value="0.0"/>

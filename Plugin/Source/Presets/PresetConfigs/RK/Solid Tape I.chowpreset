@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<Preset name="Solid Tape I" plugin="CHOWTapeModel" vendor="RK" category=""
+<Preset name="Solid Tape I" plugin="ApexDualTape" vendor="RK" category=""
         version="2.11.1">
   <Parameters>
     <PARAM id="chew_depth" value="0.0"/>

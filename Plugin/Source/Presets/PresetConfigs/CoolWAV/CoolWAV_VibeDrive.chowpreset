@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<Preset name="Vibe Drive" plugin="CHOWTapeModel" vendor="Cool WAV" category="" version="2.10.0">
+<Preset name="Vibe Drive" plugin="ApexDualTape" vendor="Cool WAV" category="" version="2.10.0">
   <Parameters>
     <PARAM id="azimuth" value="17.06999969482422"/>
     <PARAM id="chew_depth" value="0.0"/>

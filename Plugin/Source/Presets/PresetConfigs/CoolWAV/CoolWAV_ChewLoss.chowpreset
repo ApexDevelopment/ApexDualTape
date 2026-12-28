@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<Preset name="Chew Loss" plugin="CHOWTapeModel" vendor="Cool WAV" category="" version="2.10.0">
+<Preset name="Chew Loss" plugin="ApexDualTape" vendor="Cool WAV" category="" version="2.10.0">
   <Parameters>
     <PARAM id="chew_depth" value="0.1099999994039536"/>
     <PARAM id="chew_freq" value="0.85999995470047"/>

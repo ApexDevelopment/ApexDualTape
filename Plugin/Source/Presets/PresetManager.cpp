@@ -3,7 +3,7 @@
 
 namespace
 {
-const String userPresetPath = "ChowdhuryDSP/ChowTape/UserPresets.txt";
+const String userPresetPath = "ApexDevelopment/ApexDualTape/UserPresets.txt";
 }
 
 PresetManager::PresetManager (AudioProcessorValueTreeState& vts) : chowdsp::PresetManager (vts)
@@ -190,10 +190,11 @@ void PresetManager::loadPresetState (const XmlElement* xml)
                                        "os_render_like_realtime",
                                        MixGroupsConstants::mixGroupParamID };
 
+    const auto currentState = vts.copyState();
     auto newState = juce::ValueTree::fromXml (*xml);
     for (auto& param : presetAgnosticParams)
     {
-        auto curParamTree = vts.state.getChildWithProperty ("id", param);
+        auto curParamTree = currentState.getChildWithProperty ("id", param);
         jassert (curParamTree.isValid());
 
         auto presetParamTree = newState.getChildWithProperty ("id", param);
@@ -204,4 +205,9 @@ void PresetManager::loadPresetState (const XmlElement* xml)
     }
 
     vts.replaceState (newState);
+}
+
+std::unique_ptr<XmlElement> PresetManager::savePresetState()
+{
+    return vts.copyState().createXml();
 }

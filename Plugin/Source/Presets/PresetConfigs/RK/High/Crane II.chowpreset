@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<Preset name="Crane II" plugin="CHOWTapeModel" vendor="RK" category="High"
+<Preset name="Crane II" plugin="ApexDualTape" vendor="RK" category="High"
         version="2.11.1">
   <Parameters>
     <PARAM id="chew_depth" value="0.01600001193583012"/>

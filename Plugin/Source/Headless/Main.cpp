@@ -9,12 +9,12 @@ String getVersion()
 
 String getHelp()
 {
-    return "ChowTapeModel Headless Interface:";
+    return "ApexDualTape Headless Interface:";
 }
 
 int main (int argc, char* argv[])
 {
-    std::cout << "Running ChowTapeModel in headless mode..." << std::endl;
+    std::cout << "Running ApexDualTape in headless mode..." << std::endl;
 
 #if JUCE_MAC
     Process::setDockIconVisible (false); // hide dock icon
@@ -25,19 +25,14 @@ int main (int argc, char* argv[])
     app.addVersionCommand ("--version", getVersion());
     app.addHelpCommand ("--help|-h", getHelp(), true);
 
-#if ! JUCE_LINUX // ScreenshotHelper doesn't work on Linux right now
     ScreenshotHelper screenshooter;
     app.addCommand (screenshooter);
-#endif
 
     Benchmarks benchmarks;
     app.addCommand (benchmarks);
 
     UnitTests unitTests;
     app.addCommand (unitTests);
-
-    // ArgumentList args { "--unit-tests", "MixGroupsTest" };
-    // unitTests.runUnitTests (args);
 
     return app.findAndRunCommand (argc, argv);
 }
