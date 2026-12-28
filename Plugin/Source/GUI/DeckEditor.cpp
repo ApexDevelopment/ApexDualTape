@@ -31,10 +31,13 @@ void branding (Graphics& g)
 {
 	Graphics::ScopedSaveState save (g);
 	g.addTransform (AffineTransform::shear (-0.17f, 0).translated (13, 0));
-	for (int i = 0; i < 3; ++i)
+	const Colour looperStripes[] { Colour (0xffed230c), Colour (0xfffb8102), Colour (0xfff4ae02) };
+	int x = 54;
+	for (auto stripe : looperStripes)
 	{
-		g.setColour (Colour (i == 0 ? 0xffb93a20 : i == 1 ? 0xffff6324 : 0xffffa44b));
-		g.fillRect (54 + i * 12, 39, 9, 26);
+		g.setColour (stripe);
+		g.fillRect (x, 39, 9, 26);
+		x += 12;
 	}
 	legend (g, "APEX", { 98, 30, 132, 43 }, 36, paper, 0.14f, Justification::centredLeft);
 	legend (g, "DUAL TAPE", { 57, 68, 216, 62 }, 55, paper, -0.02f, Justification::centredLeft);
