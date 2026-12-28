@@ -1,15 +1,3 @@
-# References folder
-Refs
-
-# Tex artifacts
-*.synctex*
-*.aux
-*.bbl
-*.blg
-420_paper.log
-*.out
-*.log
-
 #JUCE generated content
 Builds
 BinaryData.h
