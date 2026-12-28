@@ -63,7 +63,7 @@ void chassis (Graphics& g)
 	}
 	branding (g);
 	legend (g, "STEREO TAPE PROCESSOR", { 51, 126, 215, 20 }, 15, Colour (0xffc7c5bf), 0.16f);
-	legend (g, "TAPE SPEED    /    IPS", { 50, 166, 216, 20 }, 14, paper, 0.13f);
+	legend (g, "TAPE SPEED", { 50, 166, 216, 20 }, 14, paper, 0.13f);
 	for (int x : { 156, 1043 })
 	{
 		g.setColour (ink.withAlpha (0.4f));
