@@ -1,6 +1,6 @@
 juce_add_console_app(ApexDualTape_Headless
     PRODUCT_NAME "ApexDualTape"
-    COMPANY_NAME ApexDevelopment
+    COMPANY_NAME "${APEX_COMPANY_NAME}"
 )
 
 juce_generate_juce_header(ApexDualTape_Headless)

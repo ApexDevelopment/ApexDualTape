@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.15)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "10.9" CACHE STRING "Minimum OS X deployment target")
 set(CMAKE_CXX_STANDARD 17)
 project(ApexDualTape VERSION 2.11.4)
+set(APEX_COMPANY_NAME "Apex")
 
 if(IOS)
     option(CHOWTAPE_BUILD_CLAP "Create a CLAP target for ApexDualTape" OFF)
@@ -47,7 +48,8 @@ if(TARGET juce_aax_sdk)
 endif()
 
 juce_add_plugin(ApexDualTape
-    COMPANY_NAME ApexDevelopment
+    COMPANY_NAME "${APEX_COMPANY_NAME}"
+    BUNDLE_ID "com.ApexDevelopment.ApexDualTape"
     PLUGIN_MANUFACTURER_CODE Apex
     PLUGIN_CODE Adtp
     FORMATS ${JUCE_FORMATS}

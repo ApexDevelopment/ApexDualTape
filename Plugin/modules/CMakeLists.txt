@@ -56,7 +56,7 @@ target_compile_definitions(juce_plugin_modules
         JUCE_VST3_CAN_REPLACE_VST2=0
         JUCE_MODAL_LOOPS_PERMITTED=1
         JUCE_COREGRAPHICS_DRAW_ASYNC=1
-        JucePlugin_Manufacturer="ApexDevelopment"
+        JucePlugin_Manufacturer="${APEX_COMPANY_NAME}"
         JucePlugin_VersionString="${CMAKE_PROJECT_VERSION}"
         JucePlugin_Name="${CMAKE_PROJECT_NAME}"
     INTERFACE
