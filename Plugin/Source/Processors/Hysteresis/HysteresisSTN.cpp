@@ -42,16 +42,13 @@ std::unique_ptr<MemoryInputStream> getModelFileStream (const String& modelFile)
 
 HysteresisSTN::HysteresisSTN()
 {
-    // Since we have a lot of models to load
-    // let's split them up and load them asychronously!
-    // This cuts down the model loading time for both
-    // channels from ~100 ms to ~30 ms
-    size_t widthLoadIdx = 0;
+    // Assign each width before dispatch so task scheduling cannot reorder the models.
     std::vector<std::future<void>> futures;
-    for (const auto& width : widthTags)
+    for (size_t widthModelIdx = 0; widthModelIdx < widthTags.size(); ++widthModelIdx)
     {
-        auto loadModelSet = [=] (size_t widthModelIdx)
+        futures.push_back (std::async (std::launch::async, [this, widthModelIdx]
         {
+            const auto& width = widthTags[widthModelIdx];
             auto modelsStream = getModelFileStream ("hyst_width_" + width + ".json");
             jassert (modelsStream != nullptr);
 
@@ -64,15 +61,11 @@ HysteresisSTN::HysteresisSTN()
                 stnModels[widthModelIdx][satLoadIdx].loadModel (thisModelJson);
                 satLoadIdx++;
             }
-        };
-
-        futures.push_back (std::async (std::launch::async,
-                                       [=, &widthLoadIdx]
-                                       { loadModelSet (widthLoadIdx++); }));
+        }));
     }
 
     for (auto& f : futures)
-        f.wait();
+        f.get();
 }
 
 void HysteresisSTN::prepare (double sampleRate)

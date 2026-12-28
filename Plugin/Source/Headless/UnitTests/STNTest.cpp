@@ -6,7 +6,7 @@ constexpr double sampleRate = 48000.0;
 constexpr double trainingSampleRate = 96000.0;
 constexpr auto sampleRateCorr = trainingSampleRate / sampleRate;
 
-double input alignas (16)[5] = { 1.0, 1.0, 1.0, 1.0, 1.0 };
+double input alignas (xsimd::default_arch::alignment())[HysteresisSTN::paddedInputSize] = { 1.0, 1.0, 1.0, 1.0, 1.0 };
 } // namespace STNTestUtils
 
 class STNTest : public UnitTest
@@ -18,9 +18,6 @@ public:
 
     void runTest() override
     {
-#if JUCE_LINUX
-        return; // @TODO: figure out why this fails!
-#endif
         beginTest ("STN Accuracy Test");
         accTest();
 

@@ -19,6 +19,9 @@ public:
     HysteresisSTN (HysteresisSTN&&) noexcept = default;
 
     static constexpr size_t inputSize = 5;
+    // RTNeural loads a full SIMD batch for the final input.
+    static constexpr size_t batchSize = xsimd::batch<double>::size;
+    static constexpr size_t paddedInputSize = ((inputSize + batchSize - 1) / batchSize) * batchSize;
     static constexpr double diffMakeup = 1.0 / 6.0e4;
 
     void prepare (double sampleRate);
