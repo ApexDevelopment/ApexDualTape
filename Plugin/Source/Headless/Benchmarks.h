@@ -9,7 +9,7 @@ public:
     Benchmarks();
 
 private:
-    /** Run benchmarks for ApexDualTape */
+    /** Run benchmarks for Apex Dual Tape */
     void runBenchmarks (const ArgumentList& args);
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Benchmarks)

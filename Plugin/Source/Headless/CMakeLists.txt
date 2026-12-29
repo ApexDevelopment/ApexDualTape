@@ -1,5 +1,5 @@
 juce_add_console_app(ApexDualTape_Headless
-    PRODUCT_NAME "ApexDualTape"
+    PRODUCT_NAME "${APEX_DISPLAY_NAME}"
     COMPANY_NAME "${APEX_COMPANY_NAME}"
 )
 

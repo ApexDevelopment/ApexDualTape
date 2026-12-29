@@ -21,6 +21,6 @@ set_target_properties(BinaryData PROPERTIES
     POSITION_INDEPENDENT_CODE TRUE)
 
 if(${BUILD_HEADLESS})
-    message(STATUS "Configuring ApexDualTape Headless")
+    message(STATUS "Configuring ${APEX_DISPLAY_NAME} Headless")
     add_subdirectory(Headless)
 endif()

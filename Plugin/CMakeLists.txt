@@ -3,11 +3,12 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "10.9" CACHE STRING "Minimum OS X deployment tar
 set(CMAKE_CXX_STANDARD 17)
 project(ApexDualTape VERSION 2.11.4)
 set(APEX_COMPANY_NAME "Apex")
+set(APEX_DISPLAY_NAME "Apex Dual Tape")
 
 if(IOS)
-    option(CHOWTAPE_BUILD_CLAP "Create a CLAP target for ApexDualTape" OFF)
+    option(CHOWTAPE_BUILD_CLAP "Create a CLAP target for ${APEX_DISPLAY_NAME}" OFF)
 else()
-    option(CHOWTAPE_BUILD_CLAP "Create a CLAP target for ApexDualTape" ON)
+    option(CHOWTAPE_BUILD_CLAP "Create a CLAP target for ${APEX_DISPLAY_NAME}" ON)
 endif()
 
 if (CHOWTAPE_BUILD_CLAP AND (CMAKE_VERSION VERSION_LESS 3.21.0))
@@ -53,7 +54,9 @@ juce_add_plugin(ApexDualTape
     PLUGIN_MANUFACTURER_CODE Apex
     PLUGIN_CODE Adtp
     FORMATS ${JUCE_FORMATS}
-    PRODUCT_NAME "ApexDualTape"
+    PRODUCT_NAME "${PROJECT_NAME}"
+    PLUGIN_NAME "${APEX_DISPLAY_NAME}"
+    DESCRIPTION "${APEX_DISPLAY_NAME}"
 
     VST2_CATEGORY kPlugCategEffect
     VST3_CATEGORIES Fx Distortion

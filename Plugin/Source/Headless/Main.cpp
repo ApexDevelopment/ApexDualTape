@@ -9,12 +9,12 @@ String getVersion()
 
 String getHelp()
 {
-    return "ApexDualTape Headless Interface:";
+    return String (ProjectInfo::projectName) + " Headless Interface:";
 }
 
 int main (int argc, char* argv[])
 {
-    std::cout << "Running ApexDualTape in headless mode..." << std::endl;
+    std::cout << "Running " << ProjectInfo::projectName << " in headless mode..." << std::endl;
 
 #if JUCE_MAC
     Process::setDockIconVisible (false); // hide dock icon

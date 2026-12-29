@@ -58,10 +58,13 @@ target_compile_definitions(juce_plugin_modules
         JUCE_COREGRAPHICS_DRAW_ASYNC=1
         JucePlugin_Manufacturer="${APEX_COMPANY_NAME}"
         JucePlugin_VersionString="${CMAKE_PROJECT_VERSION}"
-        JucePlugin_Name="${CMAKE_PROJECT_NAME}"
     INTERFACE
         $<TARGET_PROPERTY:juce_plugin_modules,COMPILE_DEFINITIONS>
 )
+
+# Presets use the stable project name as their XML identifier.
+set_property(SOURCE chowdsp_utils/modules/plugin/chowdsp_presets/chowdsp_presets.cpp
+    APPEND PROPERTY COMPILE_DEFINITIONS JucePlugin_Name="${CMAKE_PROJECT_NAME}")
 
 target_include_directories(juce_plugin_modules
     PUBLIC
