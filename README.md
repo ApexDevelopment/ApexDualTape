@@ -1,5 +1,7 @@
 # Apex Dual Tape
 
+![Apex Dual Tape showing the tape reels, illuminated level meters, and controls](assets/ApexDualTape.png)
+
 Apex Dual Tape is a tape machine emulator plugin based on [CHOW Tape Model](https://github.com/jatinchowdhury18/AnalogTapeModel/) by Jatin Chowdhury. His work powers all of this plugin's audio processing. Apex Dual Tape is essentially a new, polished UI built on the exact same codebase as CHOW Tape Model. As such, all presets are 100% compatible.
 
 ## Using
